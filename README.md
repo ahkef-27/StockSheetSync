@@ -440,7 +440,8 @@ Google Apps Script の仕様上、トリガーは「設定した瞬間」では�
 ### ファイル / シート名	役割
 ### 本日株価（シート）	当日の株価を30分ごとに記録するメインシート。AAPL / META / GOOGL の時系列データが蓄積される。
 ### 株価グラフ（シート）  createDailyChart による当日グラフと、createSummaryCharts による過去7日間の週次グラフをまとめて表示する可視化用シート。
-### gs ファイル（Apps Script）  処理内容ごとに機能別の複数 `.gs` ファイルへ分割して管理。株価取得（fetchDailyStockPrices）、時間監視（isPastSafeLimit）、日次グラフ生成（createDailyChart）、週次グラフ生成（createSummaryCharts）、および排他ロック（LockService）や自動リトライなどの共通処理を整理して記述しています。
+### gs ファイル（Apps Script）  処理内容ごとに機能別の複数 `.gs` ファイルへ分割して管理。
+### 株価取得（fetchDailyStockPrices）、時間監視（isPastSafeLimit）、日次グラフ生成（createDailyChart）、週次グラフ生成（createSummaryCharts）、および排他ロック（LockService）や自動リトライなどの共通処理を整理して記述しています。
 ### トリガー設定  30分間隔の自動実行（リアルタイム更新）と、1日1回の週次処理を制御。22:00〜22:29 リセット、22:30〜翌5:30 取得の流れに合わせて動作。
  
 ---
