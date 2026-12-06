@@ -1,26 +1,25 @@
-function getBatchPricesFromGoogle(sheet, symbols) {
-  const startCol = 26; // Z列から横に展開
-  const formulas = symbols.map(s => [`=GOOGLEFINANCE("${s}", "price")`]);
-  
+function getBatchPricesFromGoogle(sheet, symbols, startTime) {
+  const startCol = 26;
   const targetRange = sheet.getRange(1, startCol, 1, symbols.length);
-  targetRange.setFormulas([formulas.map(f => f[0])]);
-  
-  SpreadsheetApp.flush();
-  
-  // 最初は少し長め（5秒）待ってからチェック（サーバー負荷軽減のため間隔を5秒に変更）
-  Utilities.sleep(5000);
+  const formulas = [symbols.map(s => `=GOOGLEFINANCE("${s}", "price")`)];
 
-  let values = [];
-  for (let i = 0; i < 5; i++) {
-    values = targetRange.getValues()[0];
-    const isAllReady = values.every(v => typeof v === 'number' && !isNaN(v));
-    if (isAllReady) break;
-    Utilities.sleep(3000); // 3秒待機
+  try {
+    targetRange.setFormulas(formulas);
+    SpreadsheetApp.flush();
+
+    Utilities.sleep(2000);
+    let values = [];
+
+    for (let i = 0; i < 4; i++) {
+      if (isPastSafeLimit(startTime)) break;
+      values = targetRange.getValues()[0];
+      const isAllReady = values.every(v => typeof v === "number" && !isNaN(v));
+      if (isAllReady) break;
+      Utilities.sleep(2000);
+    }
+
+    return values.map(v => (typeof v === "number" && !isNaN(v) ? v : null));
+  } finally {
+    targetRange.clearContent();
   }
-
-  // 作業用セルのクリア
-  targetRange.clearContent();
-
-  // 数値化できていないものは null に置換
-  return values.map(v => (typeof v === 'number' && !isNaN(v) ? v : null));
 }
